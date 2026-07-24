@@ -18,7 +18,7 @@ fun FileSelectorScreen(
     state: ConverterUiState,
     onSelectFileClick: () -> Unit,
     onBackClick: () -> Unit,
-    onConvertClick: () -> Unit
+    onNextClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -38,12 +38,10 @@ fun FileSelectorScreen(
             successMessage = state.successMessage
         )
         Spacer(modifier = Modifier.weight(1f))
-
-        ActionButtonsRow(
+        NavigationActionRow(
             state = state,
-            isEnabled = state.selectedFileName != null && !state.isProcessing,
             onBackClick = onBackClick,
-            onConvertClick = onConvertClick
+            onNextClick = onNextClick
         )
     }
 }
@@ -82,7 +80,7 @@ private fun CsvRequirementsCard() {
                 style = MaterialTheme.typography.subtitle1
             )
             Text(
-                text = "Damit die Konvertierung klappt, muss die CSV folgende Spalten (getrennt durch Semikolon ;) enthalten:",
+                text = "Damit die Konvertierung klappt, muss die CSV folgende 7 Spalten (getrennt durch Semikolon ;) enthalten:",
                 style = MaterialTheme.typography.body2
             )
 
@@ -93,9 +91,9 @@ private fun CsvRequirementsCard() {
                     .padding(10.dp)
             ) {
                 Text(
-                    text = "Name ; IBAN ; BIC ; Betrag ; Verwendungszweck ; Mandats-ID",
+                    text = "Vorname ; Nachname ; IBAN ; BIC ; Betrag ; Verwendungszweck ; Mandats-ID",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF333333)
                 )
@@ -103,6 +101,7 @@ private fun CsvRequirementsCard() {
 
             Text(
                 text = "• Trennzeichen: Semikolon ( ; )\n" +
+                        "• Vor- und Nachname werden für das SEPA-Mandat automatisch zusammengefügt\n" +
                         "• Betrag: z. B. 45,00 oder 45.00\n" +
                         "• Mandats-ID: Eindeutige Kennung des Mitgliedsmandats",
                 style = MaterialTheme.typography.caption,
@@ -184,11 +183,10 @@ private fun FeedbackMessages(
 }
 
 @Composable
-private fun ActionButtonsRow(
+private fun NavigationActionRow(
     state: ConverterUiState,
-    isEnabled: Boolean,
     onBackClick: () -> Unit,
-    onConvertClick: () -> Unit
+    onNextClick: () -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -196,7 +194,6 @@ private fun ActionButtonsRow(
     ) {
         OutlinedButton(
             onClick = onBackClick,
-            enabled = !state.isProcessing,
             modifier = Modifier
                 .weight(1f)
                 .height(48.dp)
@@ -205,21 +202,13 @@ private fun ActionButtonsRow(
         }
 
         Button(
-            onClick = onConvertClick,
-            enabled = isEnabled,
+            onClick = onNextClick,
+            enabled = state.selectedFile != null && state.parsedTransactions.isNotEmpty(),
             modifier = Modifier
                 .weight(2f)
                 .height(48.dp)
         ) {
-            if (state.isProcessing) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = Color.White,
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text("PAIN.008 XML generieren")
-            }
+            Text("Weiter zur Zusammenfassung →")
         }
     }
 }

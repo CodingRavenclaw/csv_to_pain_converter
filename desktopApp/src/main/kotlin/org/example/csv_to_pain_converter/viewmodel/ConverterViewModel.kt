@@ -7,10 +7,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.example.csv_to_pain_converter.network.BicLookupService
+import org.example.csv_to_pain_converter.model.DirectDebitTransaction
+import org.example.csv_to_pain_converter.service.BicLookup
 import org.example.csv_to_pain_converter.ui.screens.ConverterUiState
+import org.example.csv_to_pain_converter.util.CsvParser
 import org.example.csv_to_pain_converter.util.FilePicker
 import org.example.csv_to_pain_converter.util.IbanUtils
+import org.example.csv_to_pain_converter.util.PainXmlGenerator
+import java.io.File
+import java.time.LocalDate
 
 class ConverterViewModel {
 
@@ -18,24 +23,37 @@ class ConverterViewModel {
     var uiState by mutableStateOf(ConverterUiState())
         private set
 
+    /**
+     * Triggers the native file picker to let the user select a CSV file and processes its content.
+     */
     fun selectCsvFile() {
         val file = FilePicker.pickCsvFile()
         if (file != null) {
+            val transactions: List<DirectDebitTransaction> = CsvParser.parseCsv(file)
             uiState = uiState.copy(
                 selectedFile = file,
                 selectedFileName = file.name,
-                errorMessage = null
+                parsedTransactions = transactions,
+                errorMessage = if (transactions.isEmpty()) "Die CSV-Datei enthält keine gültigen Datensätze." else null
             )
         }
     }
 
+    /**
+     * Updates the current wizard step in the UI state.
+     *
+     * @param step The target step index to navigate to.
+     */
     fun goToStep(step: Int) {
         uiState = uiState.copy(currentStep = step)
     }
 
+    /**
+     * Validates the debitors bank details form input and advances to Step 2 if valid.
+     */
     fun onNextFromStep1Clicked() {
-        val isIbanValid = IbanUtils.isValidIban(uiState.creditorIban)
-        val isFormComplete = uiState.creditorName.isNotBlank() &&
+        val isIbanValid: Boolean = IbanUtils.isValidIban(uiState.creditorIban)
+        val isFormComplete: Boolean = uiState.creditorName.isNotBlank() &&
                 uiState.creditorBic.isNotBlank() &&
                 uiState.creditorId.isNotBlank()
 
@@ -46,31 +64,120 @@ class ConverterViewModel {
         }
     }
 
-    fun updateCreditorName(value: String) { uiState = uiState.copy(creditorName = value) }
+    /**
+     * Validates the selected CSV file and advances the wizard to Step 3 (Summary).
+     */
+    fun onNextFromStep2Clicked() {
+        val file: File? = uiState.selectedFile
+
+        if (file != null && file.exists()) {
+            val transactions: List<DirectDebitTransaction> = CsvParser.parseCsv(file)
+
+            if (transactions.isNotEmpty()) {
+                uiState = uiState.copy(
+                    parsedTransactions = transactions,
+                    errorMessage = null,
+                    currentStep = 3
+                )
+            } else {
+                uiState = uiState.copy(
+                    errorMessage = "Die ausgewählte CSV-Datei enthält keine gültigen Datensätze."
+                )
+            }
+        } else {
+            uiState = uiState.copy(
+                errorMessage = "Bitte wähle zuerst eine gültige CSV-Datei aus."
+            )
+        }
+    }
+
+    /**
+     * Updates the creditor (club) name in the UI state.
+     *
+     * @param value The new creditor name entered by the user.
+     */
+    fun updateCreditorName(value: String) {
+        uiState = uiState.copy(creditorName = value)
+    }
+
+    /**
+     * Updates the creditor (club) IBAN in the UI state.
+     *
+     * @param input The new IBAN entered by the user.
+     */
     fun updateCreditorIban(input: String) {
-        val clean = input.uppercase().replace(Regex("[^A-Z0-9]"), "").take(22)
+        val clean: String = input.uppercase().replace(Regex("[^A-Z0-9]"), "").take(22)
         uiState = uiState.copy(creditorIban = clean)
 
         if (IbanUtils.isValidIban(clean) && uiState.creditorBic.isBlank()) {
             scope.launch {
-                val fetchedBic = BicLookupService.fetchBicForIban(clean)
+                val fetchedBic: String? = BicLookup.fetchBicForIban(clean)
                 if (!fetchedBic.isNullOrBlank()) {
                     uiState = uiState.copy(creditorBic = fetchedBic)
                 }
             }
         }
     }
-    fun updateCreditorBic(value: String) { uiState = uiState.copy(creditorBic = value) }
-    fun updateCreditorId(value: String) { uiState = uiState.copy(creditorId = value) }
 
-    fun convertCsvToPain() {
-        if (uiState.selectedFileName == null) return
+    /**
+     * Updates the creditor (club) BIC in the UI state.
+     *
+     * @param value The new BIC entered by the user.
+     */
+    fun updateCreditorBic(value: String) {
+        uiState = uiState.copy(creditorBic = value)
+    }
+
+    /**
+     * Updates the creditor (club) ID in the UI state.
+     *
+     * @param value The new ID entered by the user.
+     */
+    fun updateCreditorId(value: String) {
+        uiState = uiState.copy(creditorId = value)
+    }
+
+    /**
+     * Asynchronously generates the SEPA PAIN.008 XML content and saves it to a user-selected file.
+     */
+    fun generateAndSaveXml() {
+        val transactions: List<DirectDebitTransaction> = uiState.parsedTransactions
+
+        if (transactions.isEmpty()) {
+            uiState = uiState.copy(errorMessage = "Keine Transaktionen zum Exportieren vorhanden.")
+            return
+        }
 
         uiState = uiState.copy(isProcessing = true, errorMessage = null, successMessage = null)
 
-        uiState = uiState.copy(
-            isProcessing = false,
-            successMessage = "Die PAIN.008 XML-Datei wurde erfolgreich generiert!"
-        )
+        scope.launch {
+            try {
+                val xmlContent: String = PainXmlGenerator.generateXml(
+                    clubState = uiState,
+                    transactions = transactions,
+                    requestedCollectionDate = LocalDate.now().plusDays(2)
+                )
+
+                val suggestedName = "SEPA_Lastschrift_${uiState.creditorName.replace(" ", "_")}.xml"
+                val targetFile: File? = FilePicker.saveXmlFile(suggestedName)
+
+                if (targetFile != null) {
+                    targetFile.writeText(xmlContent, Charsets.UTF_8)
+
+                    uiState = uiState.copy(
+                        isProcessing = false,
+                        successMessage = "SEPA XML-Datei erfolgreich gespeichert unter: ${targetFile.name}"
+                    )
+                } else {
+                    uiState = uiState.copy(isProcessing = false)
+                }
+
+            } catch (e: Exception) {
+                uiState = uiState.copy(
+                    isProcessing = false,
+                    errorMessage = "Fehler bei der XML-Generierung: ${e.message}"
+                )
+            }
+        }
     }
 }

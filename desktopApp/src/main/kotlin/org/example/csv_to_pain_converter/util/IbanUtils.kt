@@ -4,17 +4,18 @@ import java.math.BigInteger
 
 object IbanUtils {
 
-    fun formatIban(input: String): String {
-        val clean = input.uppercase().replace(Regex("[^A-Z0-9]"), "")
-        return clean.chunked(4).joinToString(" ")
-    }
-
+    /**
+     * Validates a German IBAN using the standard ISO 13616 Modulo 97 checksum algorithm.
+     *
+     * @param iban The IBAN string to validate (can contain spaces or formatting characters).
+     * @return `true` if the IBAN is valid according to length and Modulo 97 check; `false` otherwise.
+     */
     fun isValidIban(iban: String): Boolean {
-        val clean = iban.uppercase().replace(Regex("[^A-Z0-9]"), "")
+        val clean: String = iban.uppercase().replace(Regex("[^A-Z0-9]"), "")
 
         if (clean.length != 22) return false
 
-        val rearranged = clean.substring(4) + clean.substring(0, 4)
+        val rearranged: String = clean.substring(4) + clean.substring(0, 4)
 
         val numericIban = StringBuilder()
         for (char in rearranged) {

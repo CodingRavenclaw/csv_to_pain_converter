@@ -29,7 +29,7 @@ fun ClubDataScreen(
     ) {
         Column {
             Text(
-                text = "Schritt 1: Bankdaten des Gläubigers",
+                text = "Schritt 1: Bankdaten des Zahlungsempfängers",
                 style = MaterialTheme.typography.h5,
                 fontWeight = FontWeight.Bold
             )
@@ -70,7 +70,7 @@ fun ClubDataScreen(
                 ValidatedInputField(
                     value = state.creditorIban,
                     onValueChange = onCreditorIbanChange,
-                    label = "IBAN des Vereinskontos",
+                    label = "IBAN des Zahlungsempfängers",
                     showError = state.showValidationErrors && !IbanUtils.isValidIban(state.creditorIban),
                     errorMessage = if (state.creditorIban.isBlank()) "Bitte gib eine IBAN ein." else "Ungültige IBAN (Prüfziffer oder Länge falsch).",
                     visualTransformation = IbanVisualTransformation()

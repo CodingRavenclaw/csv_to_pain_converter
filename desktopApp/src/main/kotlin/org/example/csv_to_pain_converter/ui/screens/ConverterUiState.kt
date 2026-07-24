@@ -5,6 +5,7 @@ data class ConverterUiState(
 
     val selectedFile: java.io.File? = null,
     val selectedFileName: String? = null,
+    val parsedTransactions: List<org.example.csv_to_pain_converter.model.DirectDebitTransaction> = emptyList(),
 
     val creditorName: String = "",
     val creditorIban: String = "",

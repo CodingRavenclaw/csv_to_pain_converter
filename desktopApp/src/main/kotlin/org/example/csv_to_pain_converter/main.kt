@@ -9,6 +9,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import org.example.csv_to_pain_converter.ui.screens.ClubDataScreen
 import org.example.csv_to_pain_converter.ui.screens.FileSelectorScreen
+import org.example.csv_to_pain_converter.ui.screens.SummaryScreen
 import org.example.csv_to_pain_converter.viewmodel.ConverterViewModel
 
 fun main() = application {
@@ -42,9 +43,14 @@ fun main() = application {
                     onBackClick = {
                         viewModel.goToStep(1)
                     },
-                    onConvertClick = {
-                        viewModel.convertCsvToPain()
+                    onNextClick = {
+                        viewModel.onNextFromStep2Clicked()
                     }
+                )
+                3 -> SummaryScreen(
+                    state = state,
+                    onBackClick = { viewModel.goToStep(2) },
+                    onGenerateXmlClick = { viewModel.generateAndSaveXml() }
                 )
             }
         }
