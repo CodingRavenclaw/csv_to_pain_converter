@@ -2,21 +2,8 @@ package org.example.csv_to_pain_converter.network
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import java.net.HttpURLConnection
-import java.net.URL
-
-@Serializable
-data class OpenIbanResponse(
-    val valid: Boolean = false,
-    val bankData: BankData? = null
-)
-
-@Serializable
-data class BankData(
-    val bic: String? = null,
-    val name: String? = null
-)
+import java.net.URI
 
 object BicLookupService {
     suspend fun fetchBicForIban(iban: String): String? = withContext(Dispatchers.IO) {
@@ -25,7 +12,7 @@ object BicLookupService {
 
         try {
             val urlString = "https://openiban.com/validate/$cleanIban?getBIC=true&validateBankCode=true"
-            val url = URL(urlString)
+            val url = URI.create(urlString).toURL()
 
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"

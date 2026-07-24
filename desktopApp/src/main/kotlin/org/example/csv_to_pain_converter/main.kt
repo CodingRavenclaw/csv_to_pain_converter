@@ -38,9 +38,7 @@ fun main() = application {
                 )
                 2 -> FileSelectorScreen(
                     state = state,
-                    onSelectFileClick = {
-                        viewModel.selectFile("Mitglieder_Beitraege_2026.csv")
-                    },
+                    onSelectFileClick = viewModel::selectCsvFile,
                     onBackClick = {
                         viewModel.goToStep(1)
                     },

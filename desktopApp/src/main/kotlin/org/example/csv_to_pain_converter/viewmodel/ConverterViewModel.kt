@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.example.csv_to_pain_converter.network.BicLookupService
 import org.example.csv_to_pain_converter.ui.screens.ConverterUiState
+import org.example.csv_to_pain_converter.util.FilePicker
 import org.example.csv_to_pain_converter.util.IbanUtils
 
 class ConverterViewModel {
@@ -17,12 +18,15 @@ class ConverterViewModel {
     var uiState by mutableStateOf(ConverterUiState())
         private set
 
-    fun selectFile(filePath: String) {
-        uiState = uiState.copy(
-            selectedFileName = filePath,
-            errorMessage = null,
-            successMessage = null
-        )
+    fun selectCsvFile() {
+        val file = FilePicker.pickCsvFile()
+        if (file != null) {
+            uiState = uiState.copy(
+                selectedFile = file,
+                selectedFileName = file.name,
+                errorMessage = null
+            )
+        }
     }
 
     fun goToStep(step: Int) {
