@@ -1,0 +1,7 @@
+package org.example.csv_to_pain_converter
+
+class JVMPlatform : Platform {
+    override val name: String = "Java ${System.getProperty("java.version")}"
+}
+
+actual fun getPlatform(): Platform = JVMPlatform()
