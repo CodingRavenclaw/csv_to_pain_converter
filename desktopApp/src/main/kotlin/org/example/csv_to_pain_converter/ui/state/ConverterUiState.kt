@@ -1,11 +1,14 @@
-package org.example.csv_to_pain_converter.ui.screens
+package org.example.csv_to_pain_converter.ui.state
+
+import org.example.csv_to_pain_converter.model.DirectDebitTransaction
+import java.io.File
 
 data class ConverterUiState(
     val currentStep: Int = 1,
 
-    val selectedFile: java.io.File? = null,
+    val selectedFile: File? = null,
     val selectedFileName: String? = null,
-    val parsedTransactions: List<org.example.csv_to_pain_converter.model.DirectDebitTransaction> = emptyList(),
+    val parsedTransactions: List<DirectDebitTransaction> = emptyList(),
 
     val creditorName: String = "",
     val creditorIban: String = "",

@@ -1,4 +1,4 @@
-package org.example.csv_to_pain_converter.ui.screens
+package org.example.csv_to_pain_converter.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.example.csv_to_pain_converter.ui.state.ConverterUiState
 
 @Composable
 fun FileSelectorScreen(
@@ -33,10 +34,9 @@ fun FileSelectorScreen(
             selectedFileName = state.selectedFileName,
             onSelectFileClick = onSelectFileClick
         )
-        FeedbackMessages(
-            errorMessage = state.errorMessage,
-            successMessage = state.successMessage
-        )
+        // Nur noch Fehlermeldungen übergeben
+        ErrorMessage(errorMessage = state.errorMessage)
+
         Spacer(modifier = Modifier.weight(1f))
         NavigationActionRow(
             state = state,
@@ -148,10 +148,7 @@ private fun FileSelectionCard(
 }
 
 @Composable
-private fun FeedbackMessages(
-    errorMessage: String?,
-    successMessage: String?
-) {
+private fun ErrorMessage(errorMessage: String?) {
     if (errorMessage != null) {
         Card(
             backgroundColor = Color(0xFFFFEBEE),
@@ -162,22 +159,6 @@ private fun FeedbackMessages(
                 color = Color.Red,
                 modifier = Modifier.padding(12.dp)
             )
-        }
-    }
-
-    if (successMessage != null) {
-        Card(
-            backgroundColor = Color(0xFFE8F5E9),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(text = "✓", fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-                Text(text = successMessage, color = Color(0xFF2E7D32))
-            }
         }
     }
 }

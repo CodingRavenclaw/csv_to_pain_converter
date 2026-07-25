@@ -1,14 +1,14 @@
 package org.example.csv_to_pain_converter.util
 
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
-import org.example.csv_to_pain_converter.ui.screens.ConverterUiState
+import org.example.csv_to_pain_converter.ui.state.ConverterUiState
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-object PainXmlGenerator {
+object Pain008XmlGenerator {
 
     /**
      * Generates a valid SEPA direct debit XML message conforming to the ISO 20022 `pain.008.001.08` standard.

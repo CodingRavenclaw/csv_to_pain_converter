@@ -9,15 +9,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
 import org.example.csv_to_pain_converter.service.BicLookup
-import org.example.csv_to_pain_converter.ui.screens.ConverterUiState
+import org.example.csv_to_pain_converter.ui.state.ConverterUiState
 import org.example.csv_to_pain_converter.util.CsvParser
 import org.example.csv_to_pain_converter.util.FilePicker
 import org.example.csv_to_pain_converter.util.IbanUtils
-import org.example.csv_to_pain_converter.util.PainXmlGenerator
+import org.example.csv_to_pain_converter.util.Pain008XmlGenerator
 import java.io.File
 import java.time.LocalDate
 
-class ConverterViewModel {
+class Converter {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     var uiState by mutableStateOf(ConverterUiState())
@@ -152,7 +152,7 @@ class ConverterViewModel {
 
         scope.launch {
             try {
-                val xmlContent: String = PainXmlGenerator.generateXml(
+                val xmlContent: String = Pain008XmlGenerator.generateXml(
                     clubState = uiState,
                     transactions = transactions,
                     requestedCollectionDate = LocalDate.now().plusDays(2)
