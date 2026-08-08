@@ -28,4 +28,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CSV-to-SEPA-XML-Converter-Windows
-          path: build/compose/binaries/main/app/
+          path: desktopApp/build/compose/binaries/main/app/
