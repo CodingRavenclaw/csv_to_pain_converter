@@ -22,11 +22,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "org.example.csv_to_pain_converter.MainKt"
+        mainClass = "com.github.codingravenclaw.csv_to_pain_converter.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "org.example.csv_to_pain_converter"
+            packageName = "com.github.codingravenclaw.csv_to_pain_converter"
             packageVersion = "1.0.0"
         }
     }
