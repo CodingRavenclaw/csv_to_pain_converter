@@ -15,11 +15,11 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import org.example.csv_to_pain_converter.ui.screen.ClubDataScreen
+import org.example.csv_to_pain_converter.ui.screens.ClubDataScreen
 import org.example.csv_to_pain_converter.ui.state.ConverterUiState
-import org.example.csv_to_pain_converter.ui.screen.FileSelectorScreen
-import org.example.csv_to_pain_converter.ui.screen.SummaryScreen
-import org.example.csv_to_pain_converter.viewmodel.Converter
+import org.example.csv_to_pain_converter.ui.screens.FileSelectorScreen
+import org.example.csv_to_pain_converter.ui.screens.SummaryScreen
+import org.example.csv_to_pain_converter.viewmodels.ConverterViewModel
 import java.awt.Dimension
 
 fun main() = application {
@@ -41,7 +41,7 @@ fun main() = application {
 
 @Composable
 private fun ConverterApp(
-    viewModel: Converter = remember { Converter() }
+    viewModel: ConverterViewModel = remember { ConverterViewModel() },
 ) {
     val state: ConverterUiState = viewModel.uiState
 

@@ -1,4 +1,4 @@
-package org.example.csv_to_pain_converter.ui.screen
+package org.example.csv_to_pain_converter.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,10 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.example.csv_to_pain_converter.ui.component.ValidatedInputField
+import org.example.csv_to_pain_converter.ui.components.ValidatedInputField
 import org.example.csv_to_pain_converter.ui.state.ConverterUiState
-import org.example.csv_to_pain_converter.util.IbanUtils
-import org.example.csv_to_pain_converter.visualtransformation.Iban
+import org.example.csv_to_pain_converter.services.IbanService
 
 @Composable
 fun ClubDataScreen(
@@ -72,9 +71,9 @@ fun ClubDataScreen(
                     value = state.creditorIban,
                     onValueChange = onCreditorIbanChange,
                     label = "IBAN des Zahlungsempfängers",
-                    showError = state.showValidationErrors && !IbanUtils.isValidIban(state.creditorIban),
+                    showError = state.showValidationErrors && !IbanService.isValidIban(state.creditorIban),
                     errorMessage = if (state.creditorIban.isBlank()) "Bitte gib eine IBAN ein." else "Ungültige IBAN (Prüfziffer oder Länge falsch).",
-                    visualTransformation = Iban()
+                    visualTransformation = org.example.csv_to_pain_converter.ui.transformations.IbanTransformation()
                 )
 
                 ValidatedInputField(

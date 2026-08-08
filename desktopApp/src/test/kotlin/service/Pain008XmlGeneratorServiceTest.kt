@@ -1,7 +1,7 @@
 package service
 
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
-import org.example.csv_to_pain_converter.service.Pain008XmlGeneratorService.generateXml
+import org.example.csv_to_pain_converter.services.Pain008XmlGeneratorService.generateXml
 import org.example.csv_to_pain_converter.ui.state.ConverterUiState
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue

@@ -1,10 +1,10 @@
-package org.example.csv_to_pain_converter.util
+package org.example.csv_to_pain_converter.services
 
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
 import java.io.File
 import java.math.BigDecimal
 
-object CsvParser {
+object ParserService {
 
     /**
      * Parses a semicolon-separated CSV file containing member direct debit data into a list

@@ -1,8 +1,9 @@
-package org.example.csv_to_pain_converter.util
+package org.example.csv_to_pain_converter.services
 
 import java.math.BigInteger
+import kotlin.text.iterator
 
-object IbanUtils {
+object IbanService {
 
     /**
      * Validates a German IBAN using the standard ISO 13616 Modulo 97 checksum algorithm.

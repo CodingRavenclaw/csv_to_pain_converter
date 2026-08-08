@@ -1,10 +1,10 @@
-package org.example.csv_to_pain_converter.util
+package org.example.csv_to_pain_converter.services
 
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-object FilePicker {
+object FilePickerService {
 
     /**
      * Opens a native system file picker dialog filtered for CSV files.

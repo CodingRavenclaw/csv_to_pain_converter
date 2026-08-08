@@ -1,7 +1,7 @@
 package service
 
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
-import org.example.csv_to_pain_converter.service.ParserService.parseCsv
+import org.example.csv_to_pain_converter.services.ParserService.parseCsv
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File

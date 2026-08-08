@@ -1,11 +1,11 @@
-package org.example.csv_to_pain_converter.service
+package org.example.csv_to_pain_converter.services
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URI
 
-object BicLookup {
+object BicService {
 
     /**
      * Asynchronously retrieves the BIC for a given IBAN using the OpenIBAN REST API.

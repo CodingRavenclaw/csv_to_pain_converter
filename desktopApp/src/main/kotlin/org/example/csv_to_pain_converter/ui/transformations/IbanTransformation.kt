@@ -1,11 +1,11 @@
-package org.example.csv_to_pain_converter.visualtransformation
+package org.example.csv_to_pain_converter.ui.transformations
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
-class Iban : VisualTransformation {
+class IbanTransformation : VisualTransformation {
 
     /**
      * Formats an IBAN input string into 4-character blocks separated by spaces for improved readability.

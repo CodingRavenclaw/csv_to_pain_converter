@@ -1,4 +1,4 @@
-package org.example.csv_to_pain_converter.ui.component
+package org.example.csv_to_pain_converter.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
  * @param errorMessage The error text to display below the field when [showError] is `true`.
  * @param modifier Optional [Modifier] for customizing the root container's layout.
  * @param visualTransformation Transforms the visual representation of the input (e.g.,
- *      [org.example.csv_to_pain_converter.visualtransformation.Iban] or password masking). Defaults
+ *      [org.example.csv_to_pain_converter.ui.transformations.IbanTransformation] or password masking). Defaults
  *      to [VisualTransformation.None].
  */
 @Composable

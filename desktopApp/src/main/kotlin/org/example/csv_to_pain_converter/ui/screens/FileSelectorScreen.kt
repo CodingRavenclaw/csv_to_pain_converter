@@ -1,4 +1,4 @@
-package org.example.csv_to_pain_converter.ui.screen
+package org.example.csv_to_pain_converter.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -34,7 +34,6 @@ fun FileSelectorScreen(
             selectedFileName = state.selectedFileName,
             onSelectFileClick = onSelectFileClick
         )
-        // Nur noch Fehlermeldungen übergeben
         ErrorMessage(errorMessage = state.errorMessage)
 
         Spacer(modifier = Modifier.weight(1f))

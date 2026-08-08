@@ -6,7 +6,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
-import org.example.csv_to_pain_converter.service.BicService.fetchBicForIban
+import org.example.csv_to_pain_converter.services.BicService.fetchBicForIban
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull

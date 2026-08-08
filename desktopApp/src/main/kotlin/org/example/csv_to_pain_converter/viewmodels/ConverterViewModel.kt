@@ -1,4 +1,4 @@
-package org.example.csv_to_pain_converter.viewmodel
+package org.example.csv_to_pain_converter.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,36 +8,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.example.csv_to_pain_converter.model.DirectDebitTransaction
-import org.example.csv_to_pain_converter.service.BicLookup
+import org.example.csv_to_pain_converter.services.BicService
 import org.example.csv_to_pain_converter.ui.state.ConverterUiState
-import org.example.csv_to_pain_converter.util.CsvParser
-import org.example.csv_to_pain_converter.util.FilePicker
-import org.example.csv_to_pain_converter.util.IbanUtils
-import org.example.csv_to_pain_converter.util.Pain008XmlGenerator
+import org.example.csv_to_pain_converter.services.ParserService
+import org.example.csv_to_pain_converter.services.FilePickerService
+import org.example.csv_to_pain_converter.services.IbanService
+import org.example.csv_to_pain_converter.services.Pain008XmlGeneratorService
 import java.io.File
 import java.time.LocalDate
 
-class Converter {
+class ConverterViewModel {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     var uiState by mutableStateOf(ConverterUiState())
         private set
-
-    /**
-     * Triggers the native file picker to let the user select a CSV file and processes its content.
-     */
-    fun selectCsvFile() {
-        val file = FilePicker.pickCsvFile()
-        if (file != null) {
-            val transactions: List<DirectDebitTransaction> = CsvParser.parseCsv(file)
-            uiState = uiState.copy(
-                selectedFile = file,
-                selectedFileName = file.name,
-                parsedTransactions = transactions,
-                errorMessage = if (transactions.isEmpty()) "Die CSV-Datei enthält keine gültigen Datensätze." else null
-            )
-        }
-    }
 
     /**
      * Updates the current wizard step in the UI state.
@@ -52,7 +36,7 @@ class Converter {
      * Validates the debitors bank details form input and advances to Step 2 if valid.
      */
     fun onNextFromStep1Clicked() {
-        val isIbanValid: Boolean = IbanUtils.isValidIban(uiState.creditorIban)
+        val isIbanValid: Boolean = IbanService.isValidIban(uiState.creditorIban)
         val isFormComplete: Boolean = uiState.creditorName.isNotBlank() &&
                 uiState.creditorBic.isNotBlank() &&
                 uiState.creditorId.isNotBlank()
@@ -71,7 +55,7 @@ class Converter {
         val file: File? = uiState.selectedFile
 
         if (file != null && file.exists()) {
-            val transactions: List<DirectDebitTransaction> = CsvParser.parseCsv(file)
+            val transactions: List<DirectDebitTransaction> = ParserService.parseCsv(file)
 
             if (transactions.isNotEmpty()) {
                 uiState = uiState.copy(
@@ -109,9 +93,9 @@ class Converter {
         val clean: String = input.uppercase().replace(Regex("[^A-Z0-9]"), "").take(22)
         uiState = uiState.copy(creditorIban = clean)
 
-        if (IbanUtils.isValidIban(clean) && uiState.creditorBic.isBlank()) {
+        if (IbanService.isValidIban(clean) && uiState.creditorBic.isBlank()) {
             scope.launch {
-                val fetchedBic: String? = BicLookup.fetchBicForIban(clean)
+                val fetchedBic: String? = BicService.fetchBicForIban(clean)
                 if (!fetchedBic.isNullOrBlank()) {
                     uiState = uiState.copy(creditorBic = fetchedBic)
                 }
@@ -138,6 +122,22 @@ class Converter {
     }
 
     /**
+     * Triggers the native file picker to let the user select a CSV file and processes its content.
+     */
+    fun selectCsvFile() {
+        val file = FilePickerService.pickCsvFile()
+        if (file != null) {
+            val transactions: List<DirectDebitTransaction> = ParserService.parseCsv(file)
+            uiState = uiState.copy(
+                selectedFile = file,
+                selectedFileName = file.name,
+                parsedTransactions = transactions,
+                errorMessage = if (transactions.isEmpty()) "Die CSV-Datei enthält keine gültigen Datensätze." else null
+            )
+        }
+    }
+
+    /**
      * Asynchronously generates the SEPA PAIN.008 XML content and saves it to a user-selected file.
      */
     fun generateAndSaveXml() {
@@ -152,14 +152,14 @@ class Converter {
 
         scope.launch {
             try {
-                val xmlContent: String = Pain008XmlGenerator.generateXml(
+                val xmlContent: String = Pain008XmlGeneratorService.generateXml(
                     clubState = uiState,
                     transactions = transactions,
                     requestedCollectionDate = LocalDate.now().plusDays(2)
                 )
 
                 val suggestedName = "SEPA_Lastschrift_${uiState.creditorName.replace(" ", "_")}.xml"
-                val targetFile: File? = FilePicker.saveXmlFile(suggestedName)
+                val targetFile: File? = FilePickerService.saveXmlFile(suggestedName)
 
                 if (targetFile != null) {
                     targetFile.writeText(xmlContent, Charsets.UTF_8)
