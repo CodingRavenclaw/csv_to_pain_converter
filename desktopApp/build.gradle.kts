@@ -25,9 +25,14 @@ compose.desktop {
         mainClass = "com.github.codingravenclaw.csv_to_pain_converter.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.github.codingravenclaw.csv_to_pain_converter"
+            targetFormats(TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
+            packageName = "CSV to SEPA XML Converter"
             packageVersion = "1.0.0"
+            description = "CSV to SEPA XML Converter"
+            windows {
+                shortcut = true
+                menu = true
+            }
         }
     }
 }
