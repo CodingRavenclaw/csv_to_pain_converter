@@ -1,6 +1,6 @@
 package service
 
-import org.example.csv_to_pain_converter.services.IbanService.isValidIban
+import com.github.codingravenclaw.csv_to_pain_converter.services.IbanService.isValidIban
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.junit.jupiter.api.Test

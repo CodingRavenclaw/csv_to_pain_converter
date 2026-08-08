@@ -5,8 +5,8 @@ import io.mockk.mockkConstructor
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
-import org.example.csv_to_pain_converter.services.FilePickerService.pickCsvFile
-import org.example.csv_to_pain_converter.services.FilePickerService.saveXmlFile
+import com.github.codingravenclaw.csv_to_pain_converter.services.FilePickerService.pickCsvFile
+import com.github.codingravenclaw.csv_to_pain_converter.services.FilePickerService.saveXmlFile
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
